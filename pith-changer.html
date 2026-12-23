@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Live Harmonium Scale Changer</title>
+  <!-- Load Tone.js from CDN -->
+  <script src="https://unpkg.com"></script>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #121212;
+      color: #f5f5f5;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+    }
+    .card {
+      background: #1e1e1e;
+      padding: 2rem;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      text-align: center;
+    }
+    h1 {
+      font-size: 1.4rem;
+      margin-bottom: 0.4rem;
+    }
+    p.subtitle {
+      color: #aaa;
+      font-size: 0.9rem;
+      margin-bottom: 1.5rem;
+    }
+    .scale-display {
+      background: #2a2a2a;
+      padding: 1rem;
+      border-radius: 10px;
+      margin-bottom: 1.5rem;
+    }
+    .semitone-val {
+      font-size: 2rem;
+      font-weight: bold;
+      color: #4ade80;
+    }
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 1.5rem;
+    }
+    input[type="range"] {
+      flex: 1;
+      accent-color: #4ade80;
+    }
+    button {
+      background: #4ade80;
+      color: #000;
+      border: none;
+      padding: 0.75rem 1.2rem;
+      font-size: 1rem;
+      font-weight: bold;
+      border-radius: 8px;
+      cursor: pointer;
+      width: 100%;
+      transition: background 0.2s;
+    }
+    button.stop {
+      background: #ef4444;
+      color: #fff;
+    }
+    button.step {
+      width: 44px;
+      padding: 0.5rem;
+      background: #333;
+      color: #fff;
+    }
+    .presets {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 1.5rem;
+    }
+    .presets button {
+      background: #2a2a2a;
+      color: #ddd;
+      font-size: 0.85rem;
+      padding: 0.5rem;
+    }
+    .presets button:hover {
+      background: #3a3a3a;
+    }
+    .warning {
+      margin-top: 1.2rem;
+      font-size: 0.8rem;
+      color: #fbbf24;
+      background: rgba(251, 191, 36, 0.1);
+      padding: 0.6rem;
+      border-radius: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Live Scale Changer</h1>
+    <p class="subtitle">Real-time Mic Pitch Shifter</p>
+
+    <div class="scale-display">
+      <div>Transpose Shift</div>
+      <div class="semitone-val" id="shiftLabel">0 Semitones</div>
+      <div id="scaleHint" style="font-size: 0.85rem; color: #aaa; margin-top: 4px;">
+        C# &rarr; C# (Original)
+      </div>
+    </div>
+
+    <div class="controls">
+      <button class="step" onclick="changePitch(-1)">-</button>
+      <input type="range" id="pitchSlider" min="-12" max="12" value="0" step="1" />
+      <button class="step" onclick="changePitch(1)">+</button>
+    </div>
+
+    <!-- Quick Scale Presets assuming Harmonium base is C# (Kali 1) -->
+    <div class="presets">
+      <button onclick="setPitch(-3)">C# &rarr; A# (-3)</button>
+      <button onclick="setPitch(-2)">C# &rarr; B (-2)</button>
+      <button onclick="setPitch(-1)">C# &rarr; C (-1)</button>
+      <button onclick="setPitch(0)">C# &rarr; C# (0)</button>
+      <button onclick="setPitch(1)">C# &rarr; D (+1)</button>
+      <button onclick="setPitch(2)">C# &rarr; D# (+2)</button>
+    </div>
+
+    <button id="toggleBtn" onclick="toggleAudio()">Start Live Pitch Shift</button>
+
+    <div class="warning">
+      <strong>Important:</strong> Use headphones or keep speakers away from your mic to prevent loud feedback loops.
+    </div>
+  </div>
+
+  <script>
+    let mic = null;
+    let pitchShift = null;
+    let isRunning = false;
+
+    const notes = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+    const baseNoteIndex = 1; // C# (Kali 1)
+
+    const slider = document.getElementById("pitchSlider");
+    const shiftLabel = document.getElementById("shiftLabel");
+    const scaleHint = document.getElementById("scaleHint");
+    const toggleBtn = document.getElementById("toggleBtn");
+
+    function updateUI(val) {
+      const semitones = parseInt(val, 10);
+      slider.value = semitones;
+      const sign = semitones > 0 ? "+" : "";
+      shiftLabel.textContent = `${sign}${semitones} Semitone${Math.abs(semitones) === 1 ? "" : "s"}`;
+
+      const targetIndex = (baseNoteIndex + semitones + 12) % 12;
+      const targetNote = notes[targetIndex];
+      scaleHint.textContent = `If playing C#: Output is ${targetNote}`;
+
+      if (pitchShift) {
+        pitchShift.pitch = semitones;
+      }
+    }
+
+    function setPitch(val) {
+      updateUI(val);
+    }
+
+    function changePitch(delta) {
+      const next = Math.min(12, Math.max(-12, parseInt(slider.value, 10) + delta));
+      updateUI(next);
+    }
+
+    slider.addEventListener("input", (e) => updateUI(e.target.value));
+
+    async function toggleAudio() {
+      if (!isRunning) {
+        try {
+          await Tone.start();
+
+          // Initialize mic and pitch shifter with low windowSize for faster response
+          mic = new Tone.UserMedia();
+          pitchShift = new Tone.PitchShift({
+            pitch: parseInt(slider.value, 10),
+            windowSize: 0.08, // Lower = less delay, slightly more robotic; 0.08 is a good live balance
+            delayTime: 0,
+            feedback: 0
+          }).toDestination();
+
+          await mic.open();
+          mic.connect(pitchShift);
+
+          isRunning = true;
+          toggleBtn.textContent = "Stop Audio";
+          toggleBtn.classList.add("stop");
+        } catch (err) {
+          alert("Microphone access denied or unavailable: " + err.message);
+        }
+      } else {
+        if (mic) {
+          mic.close();
+          mic.dispose();
+        }
+        if (pitchShift) {
+          pitchShift.dispose();
+        }
+        isRunning = false;
+        toggleBtn.textContent = "Start Live Pitch Shift";
+        toggleBtn.classList.remove("stop");
+      }
+    }
+  </script>
+</body>
+</html>
