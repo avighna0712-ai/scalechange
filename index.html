@@ -46,7 +46,6 @@ header {
 
 h1 {
     font-size: 25px;
-    color: #fff;
 }
 
 .subtitle {
@@ -77,7 +76,6 @@ select {
     color: white;
     border: 1px solid #414761;
     border-radius: 8px;
-    outline: none;
     font-size: 14px;
 }
 
@@ -101,7 +99,6 @@ select {
 .counter {
     font-size: 19px;
     margin-top: 18px;
-    color: white;
 }
 
 .ratio {
@@ -158,7 +155,6 @@ input[type="range"] {
     color: #d7d9e5;
     border-radius: 9px;
     cursor: pointer;
-    transition: 0.2s;
 }
 
 .preset:hover,
@@ -202,7 +198,6 @@ input[type="range"] {
     background: #7656c9;
     cursor: pointer;
     margin-top: 5px;
-    transition: 0.2s;
 }
 
 .start-btn:hover {
@@ -242,13 +237,6 @@ input[type="range"] {
     margin-top: 20px;
 }
 
-button:focus-visible,
-select:focus-visible,
-input:focus-visible {
-    outline: 2px solid #a78bfa;
-    outline-offset: 3px;
-}
-
 @media(max-width:480px) {
     .app {
         padding: 17px;
@@ -272,62 +260,30 @@ input:focus-visible {
 <header>
     <div class="logo">🎹</div>
     <h1>Live Harmonium Scale Changer</h1>
-    <p class="subtitle">
-        Real-time microphone pitch shifting studio
-    </p>
+    <p class="subtitle">Real-time microphone pitch shifting studio</p>
 </header>
 
 <div class="section">
-
     <div class="section-title">MICROPHONE INPUT</div>
-
     <select id="micSelect">
         <option value="">Default Microphone</option>
     </select>
-
 </div>
 
 <div class="section">
-
     <div class="section-title">CURRENT MUSICAL SCALE</div>
 
     <div class="scale-display">
-
         <div class="note" id="noteDisplay">C#</div>
-
-        <div class="note-label">
-            Current Output Scale
-        </div>
-
-        <div class="counter" id="semitoneDisplay">
-            0 Semitones
-        </div>
-
-        <div class="ratio" id="ratioDisplay">
-            Pitch Ratio: 1.0000x
-        </div>
-
+        <div class="note-label">Current Output Scale</div>
+        <div class="counter" id="semitoneDisplay">0 Semitones</div>
+        <div class="ratio" id="ratioDisplay">Pitch Ratio: 1.0000x</div>
     </div>
 
     <div class="slider-container">
-
-        <button class="step-btn" id="minusBtn" aria-label="Decrease pitch">
-            −
-        </button>
-
-        <input
-            type="range"
-            id="pitchSlider"
-            min="-12"
-            max="12"
-            step="1"
-            value="0"
-        >
-
-        <button class="step-btn" id="plusBtn" aria-label="Increase pitch">
-            +
-        </button>
-
+        <button class="step-btn" id="minusBtn">−</button>
+        <input type="range" id="pitchSlider" min="-12" max="12" value="0">
+        <button class="step-btn" id="plusBtn">+</button>
     </div>
 
     <div class="limits">
@@ -335,73 +291,41 @@ input:focus-visible {
         <span>0</span>
         <span>+12 Semitones</span>
     </div>
-
 </div>
 
 <div class="section">
+    <div class="section-title">QUICK SCALE PRESETS · BASE C#</div>
 
-    <div class="section-title">
-        QUICK SCALE PRESETS · BASE C# (KALI 1)
-    </div>
-
-    <div class="presets" id="presetContainer">
-
+    <div class="presets">
         <button class="preset" data-value="-3">
-            <strong>A#</strong>
-            <small>-3 Semitones</small>
+            <strong>A#</strong><small>-3 Semitones</small>
         </button>
-
         <button class="preset" data-value="-2">
-            <strong>B</strong>
-            <small>-2 Semitones</small>
+            <strong>B</strong><small>-2 Semitones</small>
         </button>
-
         <button class="preset" data-value="-1">
-            <strong>C</strong>
-            <small>-1 Semitone</small>
+            <strong>C</strong><small>-1 Semitone</small>
         </button>
-
         <button class="preset active" data-value="0">
-            <strong>C#</strong>
-            <small>Original Scale</small>
+            <strong>C#</strong><small>Original Scale</small>
         </button>
-
         <button class="preset" data-value="1">
-            <strong>D</strong>
-            <small>+1 Semitone</small>
+            <strong>D</strong><small>+1 Semitone</small>
         </button>
-
         <button class="preset" data-value="2">
-            <strong>D#</strong>
-            <small>+2 Semitones</small>
+            <strong>D#</strong><small>+2 Semitones</small>
         </button>
-
     </div>
-
 </div>
 
 <div class="section">
-
     <div class="section-title">OUTPUT VOLUME</div>
 
     <div class="volume-row">
-
         <span>🔊</span>
-
-        <input
-            type="range"
-            id="volumeSlider"
-            min="0"
-            max="100"
-            value="80"
-        >
-
-        <span class="volume-value" id="volumeValue">
-            80%
-        </span>
-
+        <input type="range" id="volumeSlider" min="0" max="100" value="80">
+        <span class="volume-value" id="volumeValue">80%</span>
     </div>
-
 </div>
 
 <button class="start-btn" id="startBtn">
@@ -420,16 +344,16 @@ input:focus-visible {
 
 <script>
 
-// =====================================
-// CONFIGURATION
-// =====================================
+// ======================================
+// GLOBAL VARIABLES
+// ======================================
 
 const notes = [
     "C", "C#", "D", "D#", "E", "F",
     "F#", "G", "G#", "A", "A#", "B"
 ];
 
-const BASE_NOTE = 1; // C# = index 1
+const BASE_NOTE = 1;
 
 const slider = document.getElementById("pitchSlider");
 const noteDisplay = document.getElementById("noteDisplay");
@@ -451,18 +375,18 @@ let currentSemitones = 0;
 let currentRatio = 1;
 
 
-// =====================================
+// ======================================
 // PITCH CALCULATION
-// =====================================
+// ======================================
 
 function getPitchRatio(semitones) {
     return Math.pow(2, semitones / 12);
 }
 
 
-// =====================================
-// UPDATE SCALE DISPLAY
-// =====================================
+// ======================================
+// UPDATE PITCH
+// ======================================
 
 function updatePitch(semitones) {
 
@@ -475,10 +399,11 @@ function updatePitch(semitones) {
 
     slider.value = currentSemitones;
 
-    const noteIndex =
-        ((BASE_NOTE + currentSemitones) % 12 + 12) % 12;
+    const index = (
+        (BASE_NOTE + currentSemitones) % 12 + 12
+    ) % 12;
 
-    noteDisplay.textContent = notes[noteIndex];
+    noteDisplay.textContent = notes[index];
 
     const sign = currentSemitones > 0 ? "+" : "";
 
@@ -496,21 +421,30 @@ function updatePitch(semitones) {
         );
     });
 
-    // The audio processor reads this value on every audio block.
-    // Changes apply without restarting the microphone.
+    // FIXED: Correct AudioWorklet parameter access.
 
-    if (processor) {
-        processor.parameters.pitchRatio.setValueAtTime(
-            currentRatio,
-            audioContext.currentTime
-        );
+    if (processor && audioContext) {
+
+        const pitchParameter =
+            processor.parameters.get("pitchRatio");
+
+        if (pitchParameter) {
+
+            pitchParameter.setValueAtTime(
+                currentRatio,
+                audioContext.currentTime
+            );
+
+        }
+
     }
+
 }
 
 
-// =====================================
-// PITCH SLIDER
-// =====================================
+// ======================================
+// SLIDER AND BUTTONS
+// ======================================
 
 slider.addEventListener("input", () => {
     updatePitch(slider.value);
@@ -524,25 +458,18 @@ document.getElementById("plusBtn").addEventListener("click", () => {
     updatePitch(currentSemitones + 1);
 });
 
-
-// =====================================
-// PRESET BUTTONS
-// =====================================
-
 document.querySelectorAll(".preset").forEach(button => {
 
     button.addEventListener("click", () => {
-
         updatePitch(Number(button.dataset.value));
-
     });
 
 });
 
 
-// =====================================
-// VOLUME CONTROL
-// =====================================
+// ======================================
+// VOLUME
+// ======================================
 
 volumeSlider.addEventListener("input", () => {
 
@@ -564,42 +491,30 @@ volumeSlider.addEventListener("input", () => {
 });
 
 
-// =====================================
-// STATUS HANDLER
-// =====================================
+// ======================================
+// STATUS
+// ======================================
 
 function setStatus(message, type = "") {
 
     statusBox.textContent = message;
-
     statusBox.className = "status " + type;
 
 }
 
 
-// =====================================
-// MICROPHONE DEVICE LIST
-// =====================================
+// ======================================
+// MICROPHONE LIST
+// ======================================
 
 async function loadMicrophones() {
-
-    if (!navigator.mediaDevices ||
-        !navigator.mediaDevices.enumerateDevices) {
-
-        setStatus(
-            "Error: Microphone enumeration is not supported.",
-            "error"
-        );
-
-        return;
-    }
 
     try {
 
         const devices =
             await navigator.mediaDevices.enumerateDevices();
 
-        const previousValue = micSelect.value;
+        const selected = micSelect.value;
 
         micSelect.innerHTML =
             '<option value="">Default Microphone</option>';
@@ -626,26 +541,23 @@ async function loadMicrophones() {
         });
 
         if ([...micSelect.options].some(
-            option => option.value === previousValue
+            option => option.value === selected
         )) {
-            micSelect.value = previousValue;
+            micSelect.value = selected;
         }
 
     } catch (error) {
 
-        setStatus(
-            "Microphone listing error: " + error.message,
-            "error"
-        );
+        setStatus("Microphone Error: " + error.message, "error");
 
     }
 
 }
 
 
-// =====================================
-// CUSTOM AUDIO WORKLET
-// =====================================
+// ======================================
+// AUDIO WORKLET
+// ======================================
 
 const workletCode = `
 
@@ -692,17 +604,12 @@ class LivePitchShifter extends AudioWorkletProcessor {
 
         const inputChannel = input && input[0];
 
-        const outLength = output[0].length;
+        const length = output[0].length;
 
-        for (let i = 0; i < outLength; i++) {
+        for (let i = 0; i < length; i++) {
 
-            const inputSample =
+            this.buffer[this.writeIndex] =
                 inputChannel ? inputChannel[i] : 0;
-
-            this.buffer[this.writeIndex] = inputSample;
-
-            // Two overlapping read heads.
-            // Hann windows reduce discontinuities at grain boundaries.
 
             let mixed = 0;
             let totalWeight = 0;
@@ -716,17 +623,16 @@ class LivePitchShifter extends AudioWorkletProcessor {
                     this.baseDelay +
                     (1 - ratio) * this.grainSize * phase;
 
-                const readPosition =
+                const position =
                     (this.writeIndex - delay +
                     this.bufferSize) % this.bufferSize;
 
-                const indexA = Math.floor(readPosition);
+                const indexA = Math.floor(position);
 
                 const indexB =
                     (indexA + 1) % this.bufferSize;
 
-                const fraction =
-                    readPosition - indexA;
+                const fraction = position - indexA;
 
                 const sample =
                     this.buffer[indexA] * (1 - fraction) +
@@ -746,7 +652,6 @@ class LivePitchShifter extends AudioWorkletProcessor {
                     ? mixed / totalWeight
                     : 0;
 
-            // Advance grain phase.
             this.phase += 1 / this.grainSize;
 
             if (this.phase >= 1) {
@@ -757,8 +662,6 @@ class LivePitchShifter extends AudioWorkletProcessor {
                 (this.writeIndex + 1) % this.bufferSize;
 
         }
-
-        // Duplicate mono input to all output channels.
 
         for (let channel = 1; channel < output.length; channel++) {
             output[channel].set(output[0]);
@@ -775,9 +678,61 @@ registerProcessor("live-pitch-shifter", LivePitchShifter);
 `;
 
 
-// =====================================
-// START LIVE AUDIO
-// =====================================
+// ======================================
+// CLEANUP
+// ======================================
+
+async function stopAudio() {
+
+    isRunning = false;
+
+    if (source) {
+        try { source.disconnect(); } catch (e) {}
+        source = null;
+    }
+
+    if (processor) {
+        try { processor.disconnect(); } catch (e) {}
+        processor = null;
+    }
+
+    if (gainNode) {
+        try { gainNode.disconnect(); } catch (e) {}
+        gainNode = null;
+    }
+
+    if (microphone) {
+
+        microphone.getTracks().forEach(track => track.stop());
+
+        microphone = null;
+
+    }
+
+    if (audioContext) {
+
+        const oldContext = audioContext;
+
+        audioContext = null;
+
+        try {
+            await oldContext.close();
+        } catch (e) {}
+
+    }
+
+    startBtn.textContent = "▶ START LIVE AUDIO";
+
+    startBtn.classList.remove("stop");
+
+    startBtn.disabled = false;
+
+}
+
+
+// ======================================
+// START AUDIO
+// ======================================
 
 async function startAudio() {
 
@@ -787,7 +742,7 @@ async function startAudio() {
             !navigator.mediaDevices.getUserMedia) {
 
             throw new Error(
-                "Microphone access requires HTTPS or localhost."
+                "Microphone requires HTTPS or localhost."
             );
 
         }
@@ -796,32 +751,25 @@ async function startAudio() {
 
         setStatus("Requesting microphone permission...");
 
-        const selectedDevice = micSelect.value;
-
-        const audioConstraints = {
+        const constraints = {
 
             echoCancellation: false,
-
             noiseSuppression: false,
-
             autoGainControl: false,
-
             channelCount: 1
 
         };
 
-        if (selectedDevice) {
+        if (micSelect.value) {
 
-            audioConstraints.deviceId = {
-                exact: selectedDevice
+            constraints.deviceId = {
+                exact: micSelect.value
             };
 
         }
 
         microphone = await navigator.mediaDevices.getUserMedia({
-
-            audio: audioConstraints
-
+            audio: constraints
         });
 
         audioContext = new (
@@ -831,8 +779,6 @@ async function startAudio() {
         if (audioContext.state === "suspended") {
             await audioContext.resume();
         }
-
-        // Load worklet from a self-contained Blob URL.
 
         const blob = new Blob(
             [workletCode],
@@ -853,6 +799,8 @@ async function startAudio() {
 
         source = audioContext.createMediaStreamSource(microphone);
 
+        // FIXED: Explicit parameterData registration.
+
         processor = new AudioWorkletNode(
             audioContext,
             "live-pitch-shifter",
@@ -862,22 +810,35 @@ async function startAudio() {
                 outputChannelCount: [1],
                 channelCount: 1,
                 channelCountMode: "explicit",
-                channelInterpretation: "speakers"
+                channelInterpretation: "speakers",
+                parameterData: {
+                    pitchRatio: currentRatio
+                }
             }
         );
+
+        // Verify that the parameter exists before connecting.
+
+        if (!processor.parameters.has("pitchRatio")) {
+
+            throw new Error(
+                "Pitch parameter registration failed."
+            );
+
+        }
 
         gainNode = audioContext.createGain();
 
         gainNode.gain.value =
             Number(volumeSlider.value) / 100;
 
-        // Connect microphone -> pitch shifter -> volume -> speakers.
-
         source.connect(processor);
 
         processor.connect(gainNode);
 
         gainNode.connect(audioContext.destination);
+
+        // Apply current pitch immediately.
 
         updatePitch(currentSemitones);
 
@@ -907,87 +868,14 @@ async function startAudio() {
             "error"
         );
 
-        startBtn.disabled = false;
-
     }
 
 }
 
 
-// =====================================
-// STOP LIVE AUDIO
-// =====================================
-
-async function stopAudio() {
-
-    isRunning = false;
-
-    if (source) {
-
-        try {
-            source.disconnect();
-        } catch (e) {}
-
-        source = null;
-
-    }
-
-    if (processor) {
-
-        try {
-            processor.disconnect();
-        } catch (e) {}
-
-        processor = null;
-
-    }
-
-    if (gainNode) {
-
-        try {
-            gainNode.disconnect();
-        } catch (e) {}
-
-        gainNode = null;
-
-    }
-
-    if (microphone) {
-
-        microphone.getTracks().forEach(track => {
-            track.stop();
-        });
-
-        microphone = null;
-
-    }
-
-    if (audioContext) {
-
-        const oldContext = audioContext;
-
-        audioContext = null;
-
-        try {
-            await oldContext.close();
-        } catch (e) {}
-
-    }
-
-    startBtn.textContent = "▶ START LIVE AUDIO";
-
-    startBtn.classList.remove("stop");
-
-    startBtn.disabled = false;
-
-    setStatus("● Disconnected — Ready to start");
-
-}
-
-
-// =====================================
-// START / STOP BUTTON
-// =====================================
+// ======================================
+// START / STOP
+// ======================================
 
 startBtn.addEventListener("click", async () => {
 
@@ -1006,9 +894,9 @@ startBtn.addEventListener("click", async () => {
 });
 
 
-// =====================================
-// DEVICE CHANGE
-// =====================================
+// ======================================
+// CHANGE MICROPHONE
+// ======================================
 
 micSelect.addEventListener("change", async () => {
 
@@ -1025,9 +913,9 @@ micSelect.addEventListener("change", async () => {
 });
 
 
-// =====================================
-// INITIALIZE
-// =====================================
+// ======================================
+// INITIALIZATION
+// ======================================
 
 updatePitch(0);
 
