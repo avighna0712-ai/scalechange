@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Live Harmonium Scale Changer</title>
-  <!-- Load Tone.js from CDN -->
-  <script src="https://unpkg.com"></script>
+  <!-- Reliable Tone.js CDN -->
+  <script src="https://cloudflare.com"></script>
   <style>
     body {
       font-family: system-ui, -apple-system, sans-serif;
@@ -19,27 +19,37 @@
     }
     .card {
       background: #1e1e1e;
-      padding: 2rem;
+      padding: 1.8rem;
       border-radius: 16px;
-      width: 100%;
+      width: 90%;
       max-width: 420px;
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
       text-align: center;
     }
     h1 {
       font-size: 1.4rem;
-      margin-bottom: 0.4rem;
+      margin: 0 0 0.3rem;
     }
     p.subtitle {
       color: #aaa;
       font-size: 0.9rem;
-      margin-bottom: 1.5rem;
+      margin: 0 0 1.2rem;
+    }
+    select {
+      width: 100%;
+      padding: 0.65rem;
+      margin-bottom: 1.2rem;
+      border-radius: 8px;
+      background: #2a2a2a;
+      color: #fff;
+      border: 1px solid #444;
+      font-size: 0.9rem;
     }
     .scale-display {
       background: #2a2a2a;
       padding: 1rem;
       border-radius: 10px;
-      margin-bottom: 1.5rem;
+      margin-bottom: 1.2rem;
     }
     .semitone-val {
       font-size: 2rem;
@@ -50,7 +60,7 @@
       display: flex;
       align-items: center;
       gap: 10px;
-      margin-bottom: 1.5rem;
+      margin-bottom: 1.2rem;
     }
     input[type="range"] {
       flex: 1;
@@ -60,7 +70,7 @@
       background: #4ade80;
       color: #000;
       border: none;
-      padding: 0.75rem 1.2rem;
+      padding: 0.8rem 1.2rem;
       font-size: 1rem;
       font-weight: bold;
       border-radius: 8px;
@@ -82,19 +92,24 @@
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
-      margin-bottom: 1.5rem;
+      margin-bottom: 1.2rem;
     }
     .presets button {
       background: #2a2a2a;
       color: #ddd;
       font-size: 0.85rem;
-      padding: 0.5rem;
+      padding: 0.55rem;
     }
     .presets button:hover {
       background: #3a3a3a;
     }
+    .status {
+      margin-top: 1rem;
+      font-size: 0.85rem;
+      color: #9ca3af;
+    }
     .warning {
-      margin-top: 1.2rem;
+      margin-top: 1rem;
       font-size: 0.8rem;
       color: #fbbf24;
       background: rgba(251, 191, 36, 0.1);
@@ -106,13 +121,18 @@
 <body>
   <div class="card">
     <h1>Live Scale Changer</h1>
-    <p class="subtitle">Real-time Mic Pitch Shifter</p>
+    <p class="subtitle">Real-time Harmonium Pitch Shifter</p>
+
+    <!-- Microphone Selector -->
+    <select id="micSelect">
+      <option value="">Default Microphone</option>
+    </select>
 
     <div class="scale-display">
       <div>Transpose Shift</div>
       <div class="semitone-val" id="shiftLabel">0 Semitones</div>
       <div id="scaleHint" style="font-size: 0.85rem; color: #aaa; margin-top: 4px;">
-        C# &rarr; C# (Original)
+        If playing C#: Output is C#
       </div>
     </div>
 
@@ -133,6 +153,7 @@
     </div>
 
     <button id="toggleBtn" onclick="toggleAudio()">Start Live Pitch Shift</button>
+    <div class="status" id="statusText">Ready</div>
 
     <div class="warning">
       <strong>Important:</strong> Use headphones or keep speakers away from your mic to prevent loud feedback loops.
@@ -140,7 +161,8 @@
   </div>
 
   <script>
-    let mic = null;
+    let mediaStream = null;
+    let sourceNode = null;
     let pitchShift = null;
     let isRunning = false;
 
@@ -151,6 +173,29 @@
     const shiftLabel = document.getElementById("shiftLabel");
     const scaleHint = document.getElementById("scaleHint");
     const toggleBtn = document.getElementById("toggleBtn");
+    const micSelect = document.getElementById("micSelect");
+    const statusText = document.getElementById("statusText");
+
+    // Load available microphones into dropdown
+    async function loadMicrophones() {
+      try {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
+        const devices = await navigator.mediaDevices.enumerateDevices();
+        const audioInputs = devices.filter(d => d.kind === "audioinput");
+        
+        micSelect.innerHTML = '<option value="">Default Microphone</option>';
+        audioInputs.forEach((device, index) => {
+          const option = document.createElement("option");
+          option.value = device.deviceId;
+          option.text = device.label || `Microphone ${index + 1}`;
+          micSelect.appendChild(option);
+        });
+      } catch (e) {
+        console.log("Could not list devices:", e);
+      }
+    }
+
+    loadMicrophones();
 
     function updateUI(val) {
       const semitones = parseInt(val, 10);
@@ -181,37 +226,68 @@
     async function toggleAudio() {
       if (!isRunning) {
         try {
+          if (typeof Tone === "undefined") {
+            statusText.textContent = "Error: Audio library failed to load. Check internet connection.";
+            return;
+          }
+
+          statusText.textContent = "Connecting microphone...";
           await Tone.start();
 
-          // Initialize mic and pitch shifter with low windowSize for faster response
-          mic = new Tone.UserMedia();
+          const selectedDeviceId = micSelect.value;
+          const constraints = {
+            audio: {
+              deviceId: selectedDeviceId ? { exact: selectedDeviceId } : undefined,
+              echoCancellation: false,
+              noiseSuppression: false,
+              autoGainControl: false
+            }
+          };
+
+          // Direct browser mic access (much more reliable than Tone.UserMedia)
+          mediaStream = await navigator.mediaDevices.getUserMedia(constraints);
+          
+          // Refresh mic labels now that permission is granted
+          loadMicrophones();
+
+          const audioCtx = Tone.context.rawContext || Tone.getContext().rawContext;
+          sourceNode = audioCtx.createMediaStreamSource(mediaStream);
+
           pitchShift = new Tone.PitchShift({
             pitch: parseInt(slider.value, 10),
-            windowSize: 0.08, // Lower = less delay, slightly more robotic; 0.08 is a good live balance
+            windowSize: 0.08,
             delayTime: 0,
             feedback: 0
           }).toDestination();
 
-          await mic.open();
-          mic.connect(pitchShift);
+          // Connect native Web Audio source into Tone.js PitchShift
+          Tone.connect(sourceNode, pitchShift);
 
           isRunning = true;
           toggleBtn.textContent = "Stop Audio";
           toggleBtn.classList.add("stop");
+          statusText.textContent = "Live! Mic is active.";
         } catch (err) {
-          alert("Microphone access denied or unavailable: " + err.message);
+          console.error(err);
+          statusText.textContent = `Error (${err.name}): ${err.message}`;
         }
       } else {
-        if (mic) {
-          mic.close();
-          mic.dispose();
+        if (mediaStream) {
+          mediaStream.getTracks().forEach(track => track.stop());
+          mediaStream = null;
+        }
+        if (sourceNode) {
+          sourceNode.disconnect();
+          sourceNode = null;
         }
         if (pitchShift) {
           pitchShift.dispose();
+          pitchShift = null;
         }
         isRunning = false;
         toggleBtn.textContent = "Start Live Pitch Shift";
         toggleBtn.classList.remove("stop");
+        statusText.textContent = "Stopped";
       }
     }
   </script>
