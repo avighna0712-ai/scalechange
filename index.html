@@ -9,562 +9,378 @@
 <style>
 * {
     box-sizing: border-box;
-    margin: 0;
-    padding: 0;
 }
 
 body {
-    font-family: Arial, sans-serif;
-    background: #10121b;
-    color: #f5f5f5;
+    margin: 0;
     min-height: 100vh;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #101827, #202d46);
+    color: white;
     display: flex;
     justify-content: center;
     align-items: center;
     padding: 20px;
 }
 
-.app {
+.container {
     width: 100%;
     max-width: 650px;
-    background: #191c29;
-    border: 1px solid #303449;
+    background: #172235;
+    padding: 28px;
     border-radius: 20px;
-    padding: 30px;
-    box-shadow: 0 20px 60px #0008;
-}
-
-header {
-    text-align: center;
-    margin-bottom: 28px;
-}
-
-.logo {
-    font-size: 35px;
-    margin-bottom: 10px;
+    box-shadow: 0 15px 45px #0006;
 }
 
 h1 {
+    text-align: center;
     font-size: 25px;
+    margin-top: 0;
 }
 
 .subtitle {
-    color: #999fb3;
-    font-size: 13px;
-    margin-top: 8px;
+    text-align: center;
+    color: #9eacc1;
+    margin-bottom: 25px;
 }
 
 .section {
-    background: #222637;
-    border: 1px solid #34394f;
-    padding: 20px;
-    border-radius: 13px;
-    margin-bottom: 17px;
+    background: #223149;
+    padding: 17px;
+    border-radius: 12px;
+    margin-top: 15px;
 }
 
-.section-title {
-    font-size: 14px;
-    color: #aeb5ca;
-    margin-bottom: 15px;
-    font-weight: bold;
+label {
+    display: block;
+    margin-bottom: 10px;
+    color: #c8d5e8;
+}
+
+select, button {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
 }
 
 select {
-    width: 100%;
-    padding: 13px;
-    background: #151827;
+    background: #101b2c;
     color: white;
-    border: 1px solid #414761;
-    border-radius: 8px;
-    font-size: 14px;
+    border: 1px solid #40516a;
+}
+
+button {
+    cursor: pointer;
+    font-weight: bold;
+    transition: 0.2s;
+}
+
+button:hover {
+    filter: brightness(1.15);
+}
+
+.primary {
+    background: #3985ff;
+    color: white;
+}
+
+.danger {
+    background: #e34b5e;
+    color: white;
+}
+
+.secondary {
+    background: #344967;
+    color: white;
+}
+
+.controls {
+    display: flex;
+    gap: 10px;
+}
+
+.controls button {
+    flex: 1;
 }
 
 .scale-display {
     text-align: center;
-    padding: 20px 0;
+    padding: 20px;
 }
 
-.note {
-    font-size: 52px;
+.scale-display .note {
+    font-size: 48px;
     font-weight: bold;
-    color: #a78bfa;
+    color: #61a1ff;
 }
 
-.note-label {
-    color: #a6abc0;
-    font-size: 13px;
-    margin-top: 5px;
-}
-
-.counter {
-    font-size: 19px;
-    margin-top: 18px;
-}
-
-.ratio {
-    font-size: 12px;
-    color: #a6abc0;
+.scale-display .value {
+    color: #b8c7dc;
     margin-top: 8px;
 }
 
-.slider-container {
-    display: flex;
-    align-items: center;
-    gap: 15px;
+.preset-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 9px;
 }
 
-.step-btn {
-    width: 43px;
-    height: 43px;
-    background: #353a52;
-    border: none;
-    border-radius: 10px;
+.preset-grid button {
+    background: #344967;
     color: white;
-    font-size: 24px;
-    cursor: pointer;
 }
 
-.step-btn:hover {
-    background: #6750a4;
+.preset-grid button.active {
+    background: #3985ff;
 }
 
 input[type="range"] {
     width: 100%;
-    accent-color: #a78bfa;
-    cursor: pointer;
-}
-
-.limits {
-    display: flex;
-    justify-content: space-between;
-    color: #9299b0;
-    font-size: 11px;
-    margin-top: 9px;
-}
-
-.presets {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 10px;
-}
-
-.preset {
-    padding: 14px 5px;
-    border: 1px solid #444b66;
-    background: #191d2d;
-    color: #d7d9e5;
-    border-radius: 9px;
-    cursor: pointer;
-}
-
-.preset:hover,
-.preset.active {
-    background: #7255bd;
-    border-color: #a78bfa;
-    color: white;
-}
-
-.preset strong {
-    display: block;
-    font-size: 18px;
-    margin-bottom: 5px;
-}
-
-.preset small {
-    font-size: 11px;
-}
-
-.volume-row {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-}
-
-.volume-value {
-    color: #a78bfa;
-    min-width: 40px;
-    text-align: right;
-    font-size: 13px;
-}
-
-.start-btn {
-    width: 100%;
-    border: none;
-    border-radius: 11px;
-    padding: 17px;
-    font-size: 16px;
-    font-weight: bold;
-    color: white;
-    background: #7656c9;
-    cursor: pointer;
-    margin-top: 5px;
-}
-
-.start-btn:hover {
-    background: #8b6ce0;
-}
-
-.start-btn.stop {
-    background: #d44859;
+    accent-color: #3985ff;
 }
 
 .status {
-    margin-top: 17px;
-    padding: 13px;
-    border-radius: 9px;
-    background: #151827;
-    color: #aeb5ca;
-    font-size: 12px;
+    padding: 12px;
+    margin-top: 15px;
+    background: #101b2c;
+    border-radius: 8px;
+    color: #a9bad2;
+    font-size: 14px;
     text-align: center;
-    border: 1px solid #34394f;
-    overflow-wrap: anywhere;
-}
-
-.status.connected {
-    color: #6ce5a0;
-    border-color: #286a4b;
 }
 
 .status.error {
-    color: #ff8585;
-    border-color: #823c49;
+    color: #ff8794;
+}
+
+.status.success {
+    color: #6ee7a1;
 }
 
 .footer {
     text-align: center;
-    color: #727a92;
-    font-size: 11px;
     margin-top: 20px;
-}
-
-@media(max-width:480px) {
-    .app {
-        padding: 17px;
-    }
-
-    .presets {
-        grid-template-columns: repeat(2, 1fr);
-    }
-
-    h1 {
-        font-size: 21px;
-    }
+    font-size: 12px;
+    color: #8293aa;
 }
 </style>
 </head>
 
 <body>
 
-<div class="app">
+<div class="container">
 
-<header>
-    <div class="logo">🎹</div>
-    <h1>Live Harmonium Scale Changer</h1>
-    <p class="subtitle">Real-time microphone pitch shifting studio</p>
-</header>
+    <h1>🎹 Live Harmonium Scale Changer</h1>
+    <div class="subtitle">Real-time microphone pitch changer</div>
 
-<div class="section">
-    <div class="section-title">MICROPHONE INPUT</div>
-    <select id="micSelect">
-        <option value="">Default Microphone</option>
-    </select>
-</div>
+    <div class="section">
+        <label for="micSelect">Microphone Input</label>
+        <select id="micSelect">
+            <option value="">Default Microphone</option>
+        </select>
+    </div>
 
-<div class="section">
-    <div class="section-title">CURRENT MUSICAL SCALE</div>
-
-    <div class="scale-display">
+    <div class="section scale-display">
+        <div>Current Scale</div>
         <div class="note" id="noteDisplay">C#</div>
-        <div class="note-label">Current Output Scale</div>
-        <div class="counter" id="semitoneDisplay">0 Semitones</div>
-        <div class="ratio" id="ratioDisplay">Pitch Ratio: 1.0000x</div>
+        <div class="value" id="transposeDisplay">0 semitones</div>
+        <div class="value" id="ratioDisplay">Pitch ratio: 1.000</div>
     </div>
 
-    <div class="slider-container">
-        <button class="step-btn" id="minusBtn">−</button>
-        <input type="range" id="pitchSlider" min="-12" max="12" value="0">
-        <button class="step-btn" id="plusBtn">+</button>
+    <div class="section">
+        <label>Scale Presets (C# Base)</label>
+        <div class="preset-grid">
+            <button data-pitch="-3">A#</button>
+            <button data-pitch="-2">B</button>
+            <button data-pitch="-1">C</button>
+            <button data-pitch="0" class="active">C#</button>
+            <button data-pitch="1">D</button>
+            <button data-pitch="2">D#</button>
+            <button data-pitch="3">E</button>
+            <button data-pitch="4">F</button>
+        </div>
     </div>
 
-    <div class="limits">
-        <span>-12 Semitones</span>
-        <span>0</span>
-        <span>+12 Semitones</span>
+    <div class="section">
+        <label>Transpose: <span id="transposeValue">0</span></label>
+
+        <div class="controls">
+            <button class="secondary" id="minusBtn">−</button>
+            <button class="secondary" id="plusBtn">+</button>
+        </div>
+
+        <input type="range" id="transposeSlider"
+               min="-12" max="12" step="1" value="0">
     </div>
-</div>
 
-<div class="section">
-    <div class="section-title">QUICK SCALE PRESETS · BASE C#</div>
-
-    <div class="presets">
-        <button class="preset" data-value="-3">
-            <strong>A#</strong><small>-3 Semitones</small>
-        </button>
-        <button class="preset" data-value="-2">
-            <strong>B</strong><small>-2 Semitones</small>
-        </button>
-        <button class="preset" data-value="-1">
-            <strong>C</strong><small>-1 Semitone</small>
-        </button>
-        <button class="preset active" data-value="0">
-            <strong>C#</strong><small>Original Scale</small>
-        </button>
-        <button class="preset" data-value="1">
-            <strong>D</strong><small>+1 Semitone</small>
-        </button>
-        <button class="preset" data-value="2">
-            <strong>D#</strong><small>+2 Semitones</small>
-        </button>
+    <div class="section">
+        <label>Output Volume: <span id="volumeValue">80%</span></label>
+        <input type="range" id="volumeSlider"
+               min="0" max="100" value="80">
     </div>
-</div>
 
-<div class="section">
-    <div class="section-title">OUTPUT VOLUME</div>
-
-    <div class="volume-row">
-        <span>🔊</span>
-        <input type="range" id="volumeSlider" min="0" max="100" value="80">
-        <span class="volume-value" id="volumeValue">80%</span>
+    <div class="section">
+        <div class="controls">
+            <button class="primary" id="startBtn">▶ Start</button>
+            <button class="danger" id="stopBtn" disabled>■ Stop</button>
+        </div>
     </div>
-</div>
 
-<button class="start-btn" id="startBtn">
-    ▶ START LIVE AUDIO
-</button>
+    <div class="status" id="status">
+        Ready. Select microphone and press Start.
+    </div>
 
-<div class="status" id="status">
-    ● Disconnected — Ready to start
-</div>
-
-<div class="footer">
-    Live Harmonium Scale Changer · Web Audio Technology
-</div>
+    <div class="footer">
+        AironeDeveloper | Live Audio Processing
+    </div>
 
 </div>
 
 <script>
+const micSelect = document.getElementById("micSelect");
+const startBtn = document.getElementById("startBtn");
+const stopBtn = document.getElementById("stopBtn");
+const statusBox = document.getElementById("status");
 
-// ======================================
-// GLOBAL VARIABLES
-// ======================================
+const slider = document.getElementById("transposeSlider");
+const volumeSlider = document.getElementById("volumeSlider");
+
+let audioContext = null;
+let microphone = null;
+let source = null;
+let workletNode = null;
+let gainNode = null;
+let silentGain = null;
+let workletURL = null;
+
+let currentPitch = 0;
 
 const notes = [
     "C", "C#", "D", "D#", "E", "F",
     "F#", "G", "G#", "A", "A#", "B"
 ];
 
-const BASE_NOTE = 1;
+function setStatus(message, type = "") {
+    statusBox.textContent = message;
+    statusBox.className = "status " + type;
+}
 
-const slider = document.getElementById("pitchSlider");
-const noteDisplay = document.getElementById("noteDisplay");
-const semitoneDisplay = document.getElementById("semitoneDisplay");
-const ratioDisplay = document.getElementById("ratioDisplay");
-const micSelect = document.getElementById("micSelect");
-const startBtn = document.getElementById("startBtn");
-const statusBox = document.getElementById("status");
-const volumeSlider = document.getElementById("volumeSlider");
-
-let audioContext = null;
-let microphone = null;
-let source = null;
-let processor = null;
-let gainNode = null;
-let isRunning = false;
-
-let currentSemitones = 0;
-let currentRatio = 1;
-
-
-// ======================================
-// PITCH CALCULATION
-// ======================================
-
-function getPitchRatio(semitones) {
+function getRatio(semitones) {
     return Math.pow(2, semitones / 12);
 }
 
+function getNote(semitones) {
+    return notes[(1 + semitones + 120) % 12];
+}
 
-// ======================================
-// UPDATE PITCH
-// ======================================
+function updatePitch(value) {
+    currentPitch = Math.max(-12, Math.min(12, Number(value)));
 
-function updatePitch(semitones) {
+    slider.value = currentPitch;
 
-    currentSemitones = Math.max(
-        -12,
-        Math.min(12, Number(semitones))
-    );
+    document.getElementById("transposeValue").textContent =
+        currentPitch;
 
-    currentRatio = getPitchRatio(currentSemitones);
+    document.getElementById("transposeDisplay").textContent =
+        (currentPitch > 0 ? "+" : "") +
+        currentPitch + " semitones";
 
-    slider.value = currentSemitones;
+    document.getElementById("noteDisplay").textContent =
+        getNote(currentPitch);
 
-    const index = (
-        (BASE_NOTE + currentSemitones) % 12 + 12
-    ) % 12;
+    const ratio = getRatio(currentPitch);
 
-    noteDisplay.textContent = notes[index];
+    document.getElementById("ratioDisplay").textContent =
+        "Pitch ratio: " + ratio.toFixed(3);
 
-    const sign = currentSemitones > 0 ? "+" : "";
+    if (workletNode) {
+        const parameter =
+            workletNode.parameters.get("pitchRatio");
 
-    semitoneDisplay.textContent =
-        sign + currentSemitones + " Semitone" +
-        (Math.abs(currentSemitones) === 1 ? "" : "s");
+        if (parameter) {
+            parameter.setTargetAtTime(
+                ratio,
+                audioContext.currentTime,
+                0.025
+            );
+        }
+    }
 
-    ratioDisplay.textContent =
-        "Pitch Ratio: " + currentRatio.toFixed(4) + "x";
-
-    document.querySelectorAll(".preset").forEach(button => {
+    document.querySelectorAll("[data-pitch]").forEach(button => {
         button.classList.toggle(
             "active",
-            Number(button.dataset.value) === currentSemitones
+            Number(button.dataset.pitch) === currentPitch
         );
     });
-
-    // FIXED: Correct AudioWorklet parameter access.
-
-    if (processor && audioContext) {
-
-        const pitchParameter =
-            processor.parameters.get("pitchRatio");
-
-        if (pitchParameter) {
-
-            pitchParameter.setValueAtTime(
-                currentRatio,
-                audioContext.currentTime
-            );
-
-        }
-
-    }
-
 }
 
-
-// ======================================
-// SLIDER AND BUTTONS
-// ======================================
-
-slider.addEventListener("input", () => {
-    updatePitch(slider.value);
+slider.addEventListener("input", e => {
+    updatePitch(e.target.value);
 });
 
-document.getElementById("minusBtn").addEventListener("click", () => {
-    updatePitch(currentSemitones - 1);
-});
+document.getElementById("minusBtn").onclick = () => {
+    updatePitch(currentPitch - 1);
+};
 
-document.getElementById("plusBtn").addEventListener("click", () => {
-    updatePitch(currentSemitones + 1);
-});
+document.getElementById("plusBtn").onclick = () => {
+    updatePitch(currentPitch + 1);
+};
 
-document.querySelectorAll(".preset").forEach(button => {
-
+document.querySelectorAll("[data-pitch]").forEach(button => {
     button.addEventListener("click", () => {
-        updatePitch(Number(button.dataset.value));
+        updatePitch(button.dataset.pitch);
     });
-
 });
-
-
-// ======================================
-// VOLUME
-// ======================================
 
 volumeSlider.addEventListener("input", () => {
-
-    const volume = Number(volumeSlider.value);
+    const volume = Number(volumeSlider.value) / 100;
 
     document.getElementById("volumeValue").textContent =
-        volume + "%";
+        volumeSlider.value + "%";
 
     if (gainNode && audioContext) {
-
         gainNode.gain.setTargetAtTime(
-            volume / 100,
+            volume,
             audioContext.currentTime,
-            0.015
+            0.02
         );
-
     }
-
 });
 
-
-// ======================================
-// STATUS
-// ======================================
-
-function setStatus(message, type = "") {
-
-    statusBox.textContent = message;
-    statusBox.className = "status " + type;
-
-}
-
-
-// ======================================
-// MICROPHONE LIST
-// ======================================
-
 async function loadMicrophones() {
-
     try {
-
         const devices =
             await navigator.mediaDevices.enumerateDevices();
 
-        const selected = micSelect.value;
+        const current = micSelect.value;
 
         micSelect.innerHTML =
             '<option value="">Default Microphone</option>';
 
-        let count = 0;
-
-        devices.forEach(device => {
-
-            if (device.kind === "audioinput") {
-
-                count++;
-
+        devices
+            .filter(device => device.kind === "audioinput")
+            .forEach((device, index) => {
                 const option = document.createElement("option");
 
                 option.value = device.deviceId;
-
                 option.textContent =
-                    device.label || "Microphone " + count;
+                    device.label || "Microphone " + (index + 1);
 
                 micSelect.appendChild(option);
+            });
 
-            }
-
-        });
-
-        if ([...micSelect.options].some(
-            option => option.value === selected
-        )) {
-            micSelect.value = selected;
-        }
-
+        micSelect.value = current;
     } catch (error) {
-
-        setStatus("Microphone Error: " + error.message, "error");
-
+        setStatus("Could not list microphones: " + error.message, "error");
     }
-
 }
 
-
-// ======================================
-// AUDIO WORKLET
-// ======================================
-
 const workletCode = `
-
-class LivePitchShifter extends AudioWorkletProcessor {
+class LivePitchProcessor extends AudioWorkletProcessor {
 
     static get parameterDescriptors() {
-
         return [{
             name: "pitchRatio",
             defaultValue: 1,
@@ -572,25 +388,39 @@ class LivePitchShifter extends AudioWorkletProcessor {
             maxValue: 2,
             automationRate: "k-rate"
         }];
-
     }
 
     constructor() {
-
         super();
 
-        this.bufferSize = 32768;
-
+        this.bufferSize = 8192;
         this.buffer = new Float32Array(this.bufferSize);
-
         this.writeIndex = 0;
 
-        this.grainSize = 4096;
-
-        this.baseDelay = 6144;
-
+        this.grainSize = 1024;
+        this.minDelay = 256;
         this.phase = 0;
+        this.lastRatio = 1;
+    }
 
+    readSample(delay) {
+        let position =
+            this.writeIndex - delay;
+
+        while (position < 0) {
+            position += this.bufferSize;
+        }
+
+        const index1 =
+            Math.floor(position) % this.bufferSize;
+
+        const index2 =
+            (index1 + 1) % this.bufferSize;
+
+        const fraction = position - Math.floor(position);
+
+        return this.buffer[index1] * (1 - fraction) +
+               this.buffer[index2] * fraction;
     }
 
     process(inputs, outputs, parameters) {
@@ -598,330 +428,243 @@ class LivePitchShifter extends AudioWorkletProcessor {
         const input = inputs[0];
         const output = outputs[0];
 
-        if (!output || !output[0]) return true;
-
-        const ratio = parameters.pitchRatio[0] || 1;
-
-        const inputChannel = input && input[0];
-
-        const length = output[0].length;
-
-        for (let i = 0; i < length; i++) {
-
-            this.buffer[this.writeIndex] =
-                inputChannel ? inputChannel[i] : 0;
-
-            let mixed = 0;
-            let totalWeight = 0;
-
-            for (let head = 0; head < 2; head++) {
-
-                const phase =
-                    (this.phase + head * 0.5) % 1;
-
-                const delay =
-                    this.baseDelay +
-                    (1 - ratio) * this.grainSize * phase;
-
-                const position =
-                    (this.writeIndex - delay +
-                    this.bufferSize) % this.bufferSize;
-
-                const indexA = Math.floor(position);
-
-                const indexB =
-                    (indexA + 1) % this.bufferSize;
-
-                const fraction = position - indexA;
-
-                const sample =
-                    this.buffer[indexA] * (1 - fraction) +
-                    this.buffer[indexB] * fraction;
-
-                const window =
-                    0.5 - 0.5 * Math.cos(2 * Math.PI * phase);
-
-                mixed += sample * window;
-
-                totalWeight += window;
-
-            }
-
-            output[0][i] =
-                totalWeight > 0.0001
-                    ? mixed / totalWeight
-                    : 0;
-
-            this.phase += 1 / this.grainSize;
-
-            if (this.phase >= 1) {
-                this.phase -= 1;
-            }
-
-            this.writeIndex =
-                (this.writeIndex + 1) % this.bufferSize;
-
+        if (!input || !input.length) {
+            return true;
         }
 
-        for (let channel = 1; channel < output.length; channel++) {
-            output[channel].set(output[0]);
+        const ratio =
+            parameters.pitchRatio[0] || 1;
+
+        const inputChannel = input[0];
+
+        for (let channel = 0; channel < output.length; channel++) {
+
+            const outputChannel = output[channel];
+
+            for (let i = 0; i < outputChannel.length; i++) {
+
+                const sample =
+                    inputChannel[i] || 0;
+
+                this.buffer[this.writeIndex] = sample;
+
+                let result = sample;
+
+                if (Math.abs(ratio - 1) > 0.001) {
+
+                    const difference = ratio - 1;
+                    const direction = difference > 0 ? -1 : 1;
+
+                    const phaseStep =
+                        Math.abs(difference) / this.grainSize;
+
+                    const p1 = this.phase;
+                    const p2 = (this.phase + 0.5) % 1;
+
+                    const delay1 =
+                        this.minDelay +
+                        (direction < 0
+                            ? (1 - p1)
+                            : p1) * this.grainSize;
+
+                    const delay2 =
+                        this.minDelay +
+                        (direction < 0
+                            ? (1 - p2)
+                            : p2) * this.grainSize;
+
+                    const w1 =
+                        0.5 - 0.5 * Math.cos(2 * Math.PI * p1);
+
+                    const w2 =
+                        0.5 - 0.5 * Math.cos(2 * Math.PI * p2);
+
+                    const s1 = this.readSample(delay1);
+                    const s2 = this.readSample(delay2);
+
+                    result =
+                        (s1 * w1 + s2 * w2) /
+                        Math.max(0.001, w1 + w2);
+
+                    this.phase += phaseStep;
+
+                    if (this.phase >= 1) {
+                        this.phase -= 1;
+                    }
+                } else {
+                    this.phase = 0;
+                }
+
+                outputChannel[i] = result;
+
+                this.writeIndex =
+                    (this.writeIndex + 1) % this.bufferSize;
+            }
         }
 
         return true;
-
     }
-
 }
 
-registerProcessor("live-pitch-shifter", LivePitchShifter);
-
+registerProcessor("live-pitch-processor", LivePitchProcessor);
 `;
-
-
-// ======================================
-// CLEANUP
-// ======================================
-
-async function stopAudio() {
-
-    isRunning = false;
-
-    if (source) {
-        try { source.disconnect(); } catch (e) {}
-        source = null;
-    }
-
-    if (processor) {
-        try { processor.disconnect(); } catch (e) {}
-        processor = null;
-    }
-
-    if (gainNode) {
-        try { gainNode.disconnect(); } catch (e) {}
-        gainNode = null;
-    }
-
-    if (microphone) {
-
-        microphone.getTracks().forEach(track => track.stop());
-
-        microphone = null;
-
-    }
-
-    if (audioContext) {
-
-        const oldContext = audioContext;
-
-        audioContext = null;
-
-        try {
-            await oldContext.close();
-        } catch (e) {}
-
-    }
-
-    startBtn.textContent = "▶ START LIVE AUDIO";
-
-    startBtn.classList.remove("stop");
-
-    startBtn.disabled = false;
-
-}
-
-
-// ======================================
-// START AUDIO
-// ======================================
 
 async function startAudio() {
 
+    if (!navigator.mediaDevices ||
+        !navigator.mediaDevices.getUserMedia) {
+
+        setStatus(
+            "Microphone access requires HTTPS or localhost.",
+            "error"
+        );
+
+        return;
+    }
+
+    startBtn.disabled = true;
+
     try {
 
-        if (!navigator.mediaDevices ||
-            !navigator.mediaDevices.getUserMedia) {
+        audioContext = new AudioContext({
+            latencyHint: "interactive"
+        });
 
-            throw new Error(
-                "Microphone requires HTTPS or localhost."
-            );
-
-        }
-
-        startBtn.disabled = true;
-
-        setStatus("Requesting microphone permission...");
+        await audioContext.resume();
 
         const constraints = {
-
-            echoCancellation: false,
-            noiseSuppression: false,
-            autoGainControl: false,
-            channelCount: 1
-
+            audio: {
+                echoCancellation: false,
+                noiseSuppression: false,
+                autoGainControl: false,
+                channelCount: 1
+            }
         };
 
         if (micSelect.value) {
-
-            constraints.deviceId = {
+            constraints.audio.deviceId = {
                 exact: micSelect.value
             };
-
         }
 
-        microphone = await navigator.mediaDevices.getUserMedia({
-            audio: constraints
-        });
+        microphone =
+            await navigator.mediaDevices.getUserMedia(constraints);
 
-        audioContext = new (
-            window.AudioContext || window.webkitAudioContext
-        )();
+        await loadMicrophones();
 
-        if (audioContext.state === "suspended") {
-            await audioContext.resume();
-        }
-
-        const blob = new Blob(
-            [workletCode],
-            { type: "application/javascript" }
+        workletURL = URL.createObjectURL(
+            new Blob([workletCode], {
+                type: "application/javascript"
+            })
         );
 
-        const workletURL = URL.createObjectURL(blob);
+        await audioContext.audioWorklet.addModule(workletURL);
 
-        try {
+        source =
+            audioContext.createMediaStreamSource(microphone);
 
-            await audioContext.audioWorklet.addModule(workletURL);
-
-        } finally {
-
-            URL.revokeObjectURL(workletURL);
-
-        }
-
-        source = audioContext.createMediaStreamSource(microphone);
-
-        // FIXED: Explicit parameterData registration.
-
-        processor = new AudioWorkletNode(
+        workletNode = new AudioWorkletNode(
             audioContext,
-            "live-pitch-shifter",
+            "live-pitch-processor",
             {
                 numberOfInputs: 1,
                 numberOfOutputs: 1,
                 outputChannelCount: [1],
-                channelCount: 1,
-                channelCountMode: "explicit",
-                channelInterpretation: "speakers",
                 parameterData: {
-                    pitchRatio: currentRatio
+                    pitchRatio: getRatio(currentPitch)
                 }
             }
         );
-
-        // Verify that the parameter exists before connecting.
-
-        if (!processor.parameters.has("pitchRatio")) {
-
-            throw new Error(
-                "Pitch parameter registration failed."
-            );
-
-        }
 
         gainNode = audioContext.createGain();
 
         gainNode.gain.value =
             Number(volumeSlider.value) / 100;
 
-        source.connect(processor);
-
-        processor.connect(gainNode);
-
+        source.connect(workletNode);
+        workletNode.connect(gainNode);
         gainNode.connect(audioContext.destination);
 
-        // Apply current pitch immediately.
-
-        updatePitch(currentSemitones);
-
-        isRunning = true;
-
-        startBtn.textContent = "■ STOP LIVE AUDIO";
-
-        startBtn.classList.add("stop");
+        startBtn.disabled = true;
+        stopBtn.disabled = false;
+        micSelect.disabled = true;
 
         setStatus(
-            "● Connected — Live pitch shifting active",
-            "connected"
+            "Microphone active. Live pitch changing enabled.",
+            "success"
         );
-
-        await loadMicrophones();
-
-        startBtn.disabled = false;
 
     } catch (error) {
 
         console.error(error);
-
-        await stopAudio();
 
         setStatus(
             "Audio Error: " + error.name + " — " + error.message,
             "error"
         );
 
+        await stopAudio();
     }
-
 }
 
+async function stopAudio() {
 
-// ======================================
-// START / STOP
-// ======================================
+    try {
 
-startBtn.addEventListener("click", async () => {
+        if (source) {
+            source.disconnect();
+            source = null;
+        }
 
-    if (isRunning) {
+        if (workletNode) {
+            workletNode.disconnect();
+            workletNode = null;
+        }
 
-        startBtn.disabled = true;
+        if (gainNode) {
+            gainNode.disconnect();
+            gainNode = null;
+        }
 
-        await stopAudio();
+        if (microphone) {
+            microphone.getTracks().forEach(track => track.stop());
+            microphone = null;
+        }
 
-    } else {
+        if (audioContext) {
+            await audioContext.close();
+            audioContext = null;
+        }
 
-        await startAudio();
+        if (workletURL) {
+            URL.revokeObjectURL(workletURL);
+            workletURL = null;
+        }
 
+    } catch (error) {
+        console.error(error);
     }
 
-});
+    startBtn.disabled = false;
+    stopBtn.disabled = true;
+    micSelect.disabled = false;
 
+    setStatus("Stopped. Ready to start again.");
+}
 
-// ======================================
-// CHANGE MICROPHONE
-// ======================================
+startBtn.addEventListener("click", startAudio);
+stopBtn.addEventListener("click", stopAudio);
 
-micSelect.addEventListener("change", async () => {
-
-    if (isRunning) {
-
-        setStatus("Switching microphone...");
-
-        await stopAudio();
-
-        await startAudio();
-
-    }
-
-});
-
-
-// ======================================
-// INITIALIZATION
-// ======================================
-
-updatePitch(0);
+if (navigator.mediaDevices) {
+    navigator.mediaDevices.addEventListener?.(
+        "devicechange",
+        loadMicrophones
+    );
+}
 
 loadMicrophones();
+updatePitch(0);
 
 </script>
-
 </body>
 </html>
