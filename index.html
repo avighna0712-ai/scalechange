@@ -4,8 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Live Harmonium Scale Changer</title>
-  <!-- Reliable Tone.js CDN -->
-  <script src="https://cloudflare.com"></script>
   <style>
     body {
       font-family: system-ui, -apple-system, sans-serif;
@@ -123,7 +121,6 @@
     <h1>Live Scale Changer</h1>
     <p class="subtitle">Real-time Harmonium Pitch Shifter</p>
 
-    <!-- Microphone Selector -->
     <select id="micSelect">
       <option value="">Default Microphone</option>
     </select>
@@ -142,7 +139,6 @@
       <button class="step" onclick="changePitch(1)">+</button>
     </div>
 
-    <!-- Quick Scale Presets assuming Harmonium base is C# (Kali 1) -->
     <div class="presets">
       <button onclick="setPitch(-3)">C# &rarr; A# (-3)</button>
       <button onclick="setPitch(-2)">C# &rarr; B (-2)</button>
@@ -161,10 +157,12 @@
   </div>
 
   <script>
+    let audioCtx = null;
     let mediaStream = null;
     let sourceNode = null;
-    let pitchShift = null;
+    let processorNode = null;
     let isRunning = false;
+    let currentSemitones = 0;
 
     const notes = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
     const baseNoteIndex = 1; // C# (Kali 1)
@@ -176,13 +174,13 @@
     const micSelect = document.getElementById("micSelect");
     const statusText = document.getElementById("statusText");
 
-    // Load available microphones into dropdown
     async function loadMicrophones() {
       try {
         if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
         const devices = await navigator.mediaDevices.enumerateDevices();
         const audioInputs = devices.filter(d => d.kind === "audioinput");
         
+        const currentVal = micSelect.value;
         micSelect.innerHTML = '<option value="">Default Microphone</option>';
         audioInputs.forEach((device, index) => {
           const option = document.createElement("option");
@@ -190,26 +188,23 @@
           option.text = device.label || `Microphone ${index + 1}`;
           micSelect.appendChild(option);
         });
+        micSelect.value = currentVal;
       } catch (e) {
-        console.log("Could not list devices:", e);
+        console.log("Device list error:", e);
       }
     }
 
     loadMicrophones();
 
     function updateUI(val) {
-      const semitones = parseInt(val, 10);
-      slider.value = semitones;
-      const sign = semitones > 0 ? "+" : "";
-      shiftLabel.textContent = `${sign}${semitones} Semitone${Math.abs(semitones) === 1 ? "" : "s"}`;
+      currentSemitones = parseInt(val, 10);
+      slider.value = currentSemitones;
+      const sign = currentSemitones > 0 ? "+" : "";
+      shiftLabel.textContent = `${sign}${currentSemitones} Semitone${Math.abs(currentSemitones) === 1 ? "" : "s"}`;
 
-      const targetIndex = (baseNoteIndex + semitones + 12) % 12;
+      const targetIndex = (baseNoteIndex + currentSemitones + 12) % 12;
       const targetNote = notes[targetIndex];
       scaleHint.textContent = `If playing C#: Output is ${targetNote}`;
-
-      if (pitchShift) {
-        pitchShift.pitch = semitones;
-      }
     }
 
     function setPitch(val) {
@@ -217,22 +212,75 @@
     }
 
     function changePitch(delta) {
-      const next = Math.min(12, Math.max(-12, parseInt(slider.value, 10) + delta));
+      const next = Math.min(12, Math.max(-12, currentSemitones + delta));
       updateUI(next);
     }
 
     slider.addEventListener("input", (e) => updateUI(e.target.value));
 
+    // Built-in Dual-Grain Real-Time Pitch Shifter (Zero external libraries)
+    function createPitchShifter(ctx) {
+      const bufferSize = 2048;
+      const grainSize = 2048;
+      const ringSize = 16384;
+      const ringBuffer = new Float32Array(ringSize);
+      let writeIndex = 0;
+      let phase = 0;
+
+      const node = ctx.createScriptProcessor(bufferSize, 1, 1);
+
+      node.onaudioprocess = function(e) {
+        const input = e.inputBuffer.getChannelData(0);
+        const output = e.outputBuffer.getChannelData(0);
+        const pitchRatio = Math.pow(2, currentSemitones / 12);
+
+        if (currentSemitones === 0) {
+          output.set(input);
+          return;
+        }
+
+        const step = (1 - pitchRatio) / grainSize;
+
+        for (let i = 0; i < bufferSize; i++) {
+          ringBuffer[writeIndex] = input[i];
+
+          // Two overlapping grains 180 degrees out of phase to eliminate clicks
+          const phase1 = phase;
+          const phase2 = (phase + 0.5) % 1.0;
+
+          const delay1 = phase1 * grainSize;
+          const delay2 = phase2 * grainSize;
+
+          const idx1 = (writeIndex - delay1 + ringSize) % ringSize;
+          const idx2 = (writeIndex - delay2 + ringSize) % ringSize;
+
+          // Linear interpolation
+          const i1 = Math.floor(idx1);
+          const f1 = idx1 - i1;
+          const s1 = ringBuffer[i1] * (1 - f1) + ringBuffer[(i1 + 1) % ringSize] * f1;
+
+          const i2 = Math.floor(idx2);
+          const f2 = idx2 - i2;
+          const s2 = ringBuffer[i2] * (1 - f2) + ringBuffer[(i2 + 1) % ringSize] * f2;
+
+          // Triangular crossfade window
+          const w1 = 1 - Math.abs(2 * phase1 - 1);
+          const w2 = 1 - Math.abs(2 * phase2 - 1);
+
+          output[i] = s1 * w1 + s2 * w2;
+
+          phase = (phase + step + 1.0) % 1.0;
+          writeIndex = (writeIndex + 1) % ringSize;
+        }
+      };
+
+      return node;
+    }
+
     async function toggleAudio() {
       if (!isRunning) {
         try {
-          if (typeof Tone === "undefined") {
-            statusText.textContent = "Error: Audio library failed to load. Check internet connection.";
-            return;
-          }
-
           statusText.textContent = "Connecting microphone...";
-          await Tone.start();
 
           const selectedDeviceId = micSelect.value;
           const constraints = {
@@ -244,24 +292,20 @@
             }
           };
 
-          // Direct browser mic access (much more reliable than Tone.UserMedia)
           mediaStream = await navigator.mediaDevices.getUserMedia(constraints);
-          
-          // Refresh mic labels now that permission is granted
           loadMicrophones();
 
-          const audioCtx = Tone.context.rawContext || Tone.getContext().rawContext;
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AudioContextClass({ latencyHint: "interactive" });
+          if (audioCtx.state === "suspended") {
+            await audioCtx.resume();
+          }
+
           sourceNode = audioCtx.createMediaStreamSource(mediaStream);
+          processorNode = createPitchShifter(audioCtx);
 
-          pitchShift = new Tone.PitchShift({
-            pitch: parseInt(slider.value, 10),
-            windowSize: 0.08,
-            delayTime: 0,
-            feedback: 0
-          }).toDestination();
-
-          // Connect native Web Audio source into Tone.js PitchShift
-          Tone.connect(sourceNode, pitchShift);
+          sourceNode.connect(processorNode);
+          processorNode.connect(audioCtx.destination);
 
           isRunning = true;
           toggleBtn.textContent = "Stop Audio";
@@ -280,16 +324,12 @@
           sourceNode.disconnect();
           sourceNode = null;
         }
-        if (pitchShift) {
-          pitchShift.dispose();
-          pitchShift = null;
+        if (processorNode) {
+          processorNode.disconnect();
+          processorNode = null;
+        }
+        if (audioCtx) {
+          await audioCtx.close();
+          audioCtx = null;
         }
         isRunning = false;
-        toggleBtn.textContent = "Start Live Pitch Shift";
-        toggleBtn.classList.remove("stop");
-        statusText.textContent = "Stopped";
-      }
-    }
-  </script>
-</body>
-</html>
