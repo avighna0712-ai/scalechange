@@ -118,7 +118,7 @@
 </head>
 <body>
   <div class="card">
-    <h1>Live Scale Changer</h1>
+    <h1>Live Scale Changer (v2)</h1>
     <p class="subtitle">Real-time Harmonium Pitch Shifter</p>
 
     <select id="micSelect">
@@ -149,7 +149,7 @@
     </div>
 
     <button id="toggleBtn" onclick="toggleAudio()">Start Live Pitch Shift</button>
-    <div class="status" id="statusText">Ready</div>
+    <div class="status" id="statusText">Ready (Offline Engine)</div>
 
     <div class="warning">
       <strong>Important:</strong> Use headphones or keep speakers away from your mic to prevent loud feedback loops.
@@ -218,7 +218,6 @@
 
     slider.addEventListener("input", (e) => updateUI(e.target.value));
 
-    // Built-in Dual-Grain Real-Time Pitch Shifter (Zero external libraries)
     function createPitchShifter(ctx) {
       const bufferSize = 2048;
       const grainSize = 2048;
@@ -244,7 +243,6 @@
         for (let i = 0; i < bufferSize; i++) {
           ringBuffer[writeIndex] = input[i];
 
-          // Two overlapping grains 180 degrees out of phase to eliminate clicks
           const phase1 = phase;
           const phase2 = (phase + 0.5) % 1.0;
 
@@ -254,7 +252,6 @@
           const idx1 = (writeIndex - delay1 + ringSize) % ringSize;
           const idx2 = (writeIndex - delay2 + ringSize) % ringSize;
 
-          // Linear interpolation
           const i1 = Math.floor(idx1);
           const f1 = idx1 - i1;
           const s1 = ringBuffer[i1] * (1 - f1) + ringBuffer[(i1 + 1) % ringSize] * f1;
@@ -263,7 +260,6 @@
           const f2 = idx2 - i2;
           const s2 = ringBuffer[i2] * (1 - f2) + ringBuffer[(i2 + 1) % ringSize] * f2;
 
-          // Triangular crossfade window
           const w1 = 1 - Math.abs(2 * phase1 - 1);
           const w2 = 1 - Math.abs(2 * phase2 - 1);
 
@@ -333,3 +329,9 @@
           audioCtx = null;
         }
         isRunning = false;
+        toggleBtn.textContent = "Start Live Pitch Shift";
+        toggleBtn.classList.remove("stop");
+        statusText.textContent = "Stopped";
+      }
+    }
+  </script>
